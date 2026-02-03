@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container p-4" style="max-width: 900px;">
+
+    <h4 class="mb-4">Editar contacto</h4>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="card mb-4">
+            <div class="card-header">Contacto</div>
+            <div class="card-body">
+
+                {{ contacto_form.nombre.label_tag }}
+                {{ contacto_form.nombre }}
+
+                {{ contacto_form.apellidos.label_tag }}
+                {{ contacto_form.apellidos }}
+
+                {{ contacto_form.fecha_nacio.label_tag }}
+                {{ contacto_form.fecha_nacio }}
+
+                {{ contacto_form.fotografia.label_tag }}
+                {{ contacto_form.fotografia }}
+
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-header">Dirección</div>
+            <div class="card-body">
+                {{ direccion_form.as_p }}
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-header">Teléfonos</div>
+            <div class="card-body">
+
+                {{ telefono_formset.management_form }}
+
+                {% for form in telefono_formset %}
+                    {{ form.as_p }}
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'lista_contactos' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+            <button type="submit" class="btn btn-primary">
+                Guardar cambios
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+document.querySelectorAll(
+  'input[type="text"], input[type="date"], textarea'
+).forEach(el => el.classList.add('form-control'));
+
+document.querySelectorAll('select')
+  .forEach(el => el.classList.add('form-select'));
+
+document.querySelectorAll('input[type="file"]')
+  .forEach(el => el.classList.add('form-control'));
+</script>
+
+{% endblock %}

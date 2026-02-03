@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo contacto{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+  <div class="d-flex justify-content-center">
+    <div class="card shadow border-0 w-100" style="max-width: 980px;">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-start justify-content-between mb-3">
+          <div>
+            <h4 class="mb-1">Nuevo contacto</h4>
+            <div class="text-muted small">Completa la información del perfil</div>
+          </div>
+          <a href="{% url 'lista_contactos' %}" class="btn btn-sm btn-light" aria-label="Cerrar">
+            <i class="bi bi-x-lg"></i>
+          </a>
+        </div>
+        {% if contacto_form.errors or direccion_form.errors or telefono_formset.non_form_errors %}
+          <div class="alert alert-danger">
+            <div class="fw-semibold mb-1">Revisa los campos marcados:</div>
+
+            {% if contacto_form.non_field_errors %}
+              <div>{{ contacto_form.non_field_errors }}</div>
+            {% endif %}
+            {% if direccion_form.non_field_errors %}
+              <div>{{ direccion_form.non_field_errors }}</div>
+            {% endif %}
+            {% if telefono_formset.non_form_errors %}
+              <div>{{ telefono_formset.non_form_errors }}</div>
+            {% endif %}
+
+            <ul class="mb-0 mt-2">
+              {% for field in contacto_form %}
+                {% if field.errors %}
+                  <li><strong>{{ field.label }}:</strong> {{ field.errors|striptags }}</li>
+                {% endif %}
+              {% endfor %}
+              {% for field in direccion_form %}
+                {% if field.errors %}
+                  <li><strong>{{ field.label }}:</strong> {{ field.errors|striptags }}</li>
+                {% endif %}
+              {% endfor %}
+              {% for form in telefono_formset %}
+                {% for field in form %}
+                  {% if field.errors %}
+                    <li><strong>{{ field.label }}:</strong> {{ field.errors|striptags }}</li>
+                  {% endif %}
+                {% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <ul class="nav nav-tabs mb-4" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-profile" type="button" role="tab">
+                Perfil
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-address" type="button" role="tab">
+                Dirección
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-phones" type="button" role="tab">
+                Teléfonos
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="tab-profile" role="tabpanel">
+              <div class="row g-4">
+                <div class="col-md-4 text-center">
+                  <div class="mx-auto rounded-circle overflow-hidden mb-3"
+                       style="width:150px;height:150px;background:#f1f3f5;">
+                    <img id="photoPreview"
+                         src=""
+                         alt="preview"
+                         style="width:100%;height:100%;object-fit:cover;display:none;">
+                    <div id="photoPlaceholder" class="h-100 d-flex align-items-center justify-content-center">
+                      <i class="bi bi-person-fill text-muted" style="font-size:48px;"></i>
+                    </div>
+                  </div>
+                  <div class="d-grid gap-2">
+                    {{ contacto_form.fotografia }}
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="btnPickPhoto">
+                      Cambiar
+                    </button>
+                  </div>
+
+                  <div class="text-muted small mt-2">
+                    Sube una fotografía del contacto
+                  </div>
+                </div>
+                <div class="col-md-8">
+                  <div class="row align-items-center mb-3">
+                    <div class="col-sm-4 text-muted small">Nombre</div>
+                    <div class="col-sm-8">
+                      {{ contacto_form.nombre }}
+                    </div>
+                  </div>
+
+                  <div class="row align-items-center mb-3">
+                    <div class="col-sm-4 text-muted small">Apellidos</div>
+                    <div class="col-sm-8">
+                      {{ contacto_form.apellidos }}
+                    </div>
+                  </div>
+
+                  <div class="row align-items-center mb-2">
+                    <div class="col-sm-4 text-muted small">Fecha nacimiento</div>
+                    <div class="col-sm-8">
+                      {{ contacto_form.fecha_nacio }}
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane fade" id="tab-address" role="tabpanel">
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label small text-muted mb-1">Estado</label>
+                  {{ direccion_form.estado }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small text-muted mb-1">Municipio</label>
+                  {{ direccion_form.municipio }}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label small text-muted mb-1">Colonia</label>
+                  {{ direccion_form.colonia }}
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label small text-muted mb-1">Número exterior</label>
+                  {{ direccion_form.numero_exterior }}
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small text-muted mb-1">Número interior</label>
+                  {{ direccion_form.numero_interior }}
+                </div>
+
+                <div class="col-md-12">
+                  <label class="form-label small text-muted mb-1">Calle</label>
+                  {{ direccion_form.calle }}
+                </div>
+
+                <div class="col-md-12">
+                  <label class="form-label small text-muted mb-1">Referencias</label>
+                  {{ direccion_form.referencias }}
+                </div>
+              </div>
+
+            </div>
+            <div class="tab-pane fade" id="tab-phones" role="tabpanel">
+
+              {{ telefono_formset.management_form }}
+
+              {% for form in telefono_formset %}
+                <div class="border rounded-3 p-3 mb-3">
+                  <div class="row g-3">
+                    <div class="col-md-4">
+                      <label class="form-label small text-muted mb-1">Tipo</label>
+                      {{ form.tipo }}
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small text-muted mb-1">Alias</label>
+                      {{ form.alias }}
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small text-muted mb-1">Número</label>
+                      {{ form.numero }}
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+
+              <div class="text-muted small">
+                Si no necesitas más teléfonos, deja los campos vacíos (si tu formset lo permite).
+              </div>
+
+            </div>
+
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="{% url 'lista_contactos' %}" class="btn btn-outline-secondary">
+              Cancelar
+            </a>
+            <button type="submit" class="btn btn-primary px-4">
+              Guardar
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    const form = document.querySelector('form');
+    if (form) {
+      form.querySelectorAll('input[type="text"], input[type="date"], input[type="number"], input[type="email"], textarea')
+        .forEach(el => el.classList.add('form-control'));
+      form.querySelectorAll('select').forEach(el => el.classList.add('form-select'));
+      form.querySelectorAll('input[type="file"]').forEach(el => el.classList.add('form-control'));
+    }
+
+    const fileInput = document.querySelector('input[type="file"][name$="fotografia"]') || document.querySelector('input[type="file"]');
+    const btnPick = document.getElementById('btnPickPhoto');
+    const img = document.getElementById('photoPreview');
+    const ph = document.getElementById('photoPlaceholder');
+    if (btnPick && fileInput) {
+      fileInput.style.display = 'none';
+      btnPick.addEventListener('click', () => fileInput.click());
+    }
+    if (fileInput && img && ph) {
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const url = URL.createObjectURL(file);
+        img.src = url;
+        img.style.display = 'block';
+        ph.style.display = 'none';
+      });
+    }
+  })();
+</script>
+
+{% endblock %}

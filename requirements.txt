@@ -1,2 +1,2 @@
-Django~=2.2.7
-Pillow==8.2.0
+Django==6.0.1
+Pillow==12.1.0
